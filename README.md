@@ -3,13 +3,11 @@
 Go locking library for kubernetes based locking
 
 > [!WARNING]
-> **Deprecated.** Kubernetes now provides this natively: [`Lease`](https://kubernetes.io/docs/concepts/architecture/leases/)
+> **Deprecated.** Kubernetes provides this natively: [`Lease`](https://kubernetes.io/docs/concepts/architecture/leases/)
 > objects (`coordination.k8s.io/v1`) together with client-go's
 > [`leaderelection`](https://pkg.go.dev/k8s.io/client-go/tools/leaderelection) package.
 > They handle clock skew, notify you when the lock is lost and release it on shutdown.
 > client-go itself has dropped ConfigMap-based locks in favour of Leases.
-> New projects should use them instead of lockheed; see
-> [Migrating to native Kubernetes leases](#migrating-to-native-kubernetes-leases).
 
 ## Migrating to native Kubernetes leases
 
