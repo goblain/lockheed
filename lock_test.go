@@ -8,22 +8,23 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/kubernetes/fake"
 )
 
-var cset *kubernetes.Clientset
+// cset is an in-memory fake clientset shared by all locks within one test,
+// so they observe the same ConfigMaps. Each test resets it via useFakeCluster.
+var cset kubernetes.Interface
+
+func useFakeCluster() {
+	cset = fake.NewClientset()
+}
 
 func GetTestKubeLocker() LockerInterface {
-	if cset == nil {
-		cset, _ = kubernetes.NewForConfig(GetKubeConfig())
-	}
 	return NewKubeLocker(cset, "default")
 }
 
 func CreateEmptyConfigmap() error {
 	ctx := context.Background()
-	if cset == nil {
-		cset, _ = kubernetes.NewForConfig(GetKubeConfig())
-	}
 	cmap := &corev1.ConfigMap{
 		ObjectMeta: metav1.ObjectMeta{
 			Name: "lockheed-empty",
@@ -38,6 +39,7 @@ func CreateEmptyConfigmap() error {
 }
 
 func TestKubeLockerForce(t *testing.T) {
+	useFakeCluster()
 	lockA := NewLock("testlockx", GetTestKubeLocker()).WithDuration(5 * time.Second).WithTags([]string{"forceme"})
 	if err := lockA.Acquire(); err != nil {
 		t.Error(err)
@@ -72,6 +74,7 @@ func TestKubeLockerForce(t *testing.T) {
 }
 
 func TestKubeLocker(t *testing.T) {
+	useFakeCluster()
 	CreateEmptyConfigmap()
 	lockA := NewLock("testlock", GetTestKubeLocker()).
 		WithDuration(10 * time.Second).
