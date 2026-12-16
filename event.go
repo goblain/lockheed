@@ -8,8 +8,14 @@ type Event struct {
 	Err     error
 }
 
+// Emit delivers e to the lock's event handler and returns e.Err.
+// The handler stops when the lock's context is cancelled, so once that
+// happens the event is dropped instead of blocking the caller forever.
 func (l *Lock) Emit(e Event) error {
-	l.eventChan <- e
+	select {
+	case l.eventChan <- e:
+	case <-l.Context.Done():
+	}
 	return e.Err
 }
 
