@@ -17,12 +17,12 @@ import (
 )
 
 type KubeLocker struct {
-	Clientset *kubernetes.Clientset
+	Clientset kubernetes.Interface
 	Namespace string
 	Prefix    string
 }
 
-func NewKubeLocker(cset *kubernetes.Clientset, namespace string) *KubeLocker {
+func NewKubeLocker(cset kubernetes.Interface, namespace string) *KubeLocker {
 	lock := &KubeLocker{
 		Clientset: cset,
 		Namespace: namespace,
